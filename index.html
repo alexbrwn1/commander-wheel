@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Wheel">
+<meta name="theme-color" content="#0a0a0c">
+<meta name="robots" content="noindex, nofollow">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
+<title>Commander Wheel</title>
+<style>
+:root{--bg:#0a0a0c;--s1:#121215;--s2:#1b1b20;--line:#25252c;--ink:#f3f3f5;--mute:#8e8e98;--dim:#5c5c66;color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;padding:max(env(safe-area-inset-top),12px) max(env(safe-area-inset-right),16px) max(env(safe-area-inset-bottom),28px) max(env(safe-area-inset-left),16px);overflow-x:clip;min-height:100dvh;touch-action:manipulation}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:2px solid #fff;outline-offset:2px}
+img{display:block}
+.app{max-width:520px;margin:0 auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+
+<style>
+header{display:flex;align-items:center;justify-content:space-between;height:44px}
+h1{font-size:17px;font-weight:600;letter-spacing:-.01em;margin:0}
+.icon{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;color:var(--mute);margin-right:-10px}
+.icon svg{width:22px;height:22px}
+.icon .off{display:none}
+.icon[aria-pressed=false] .on{display:none}
+.icon[aria-pressed=false] .off{display:block}
+</style>
+<header>
+  <h1>Commander Wheel</h1>
+  <button class="icon" id="snd" aria-pressed="true" aria-label="Sound">
+    <svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>
+    <svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
+  </button>
+</header>
+
+<style>
+.search{position:relative;margin:6px 0 14px;z-index:5;transition:opacity .2s}
+.field{display:flex;align-items:center;gap:10px;height:48px;padding:0 14px;background:var(--s1);border:1px solid var(--line);border-radius:14px;transition:border-color .2s}
+.field:focus-within{border-color:#3a3a44}
+.field svg{width:18px;height:18px;color:var(--mute);flex:none}
+#q{flex:1;height:100%;background:none;border:0;color:var(--ink);font:inherit;font-size:16px;outline:none;-webkit-appearance:none;appearance:none}
+#q::placeholder{color:var(--dim)}
+#q::-webkit-search-cancel-button{display:none}
+.chip{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px;padding:0 4px 0 12px;height:36px;border-radius:10px;background:var(--s2);font-size:14px;color:var(--mute)}
+.chip b{color:var(--ink);font-weight:600}
+.chip button{height:36px;padding:0 10px;font-size:14px;color:var(--ink)}
+.chip[hidden]{display:none}
+#results{position:absolute;left:0;right:0;top:calc(100% + 6px);margin:0;padding:6px;list-style:none;background:#141418;border:1px solid var(--line);border-radius:16px;max-height:min(62vh,540px);overflow:auto;box-shadow:0 28px 70px rgba(0,0,0,.7)}
+#results[hidden]{display:none}
+.res{display:flex;align-items:center;gap:12px;width:100%;padding:8px;border-radius:10px;text-align:left}
+.res:hover,.res:active,.res.kb{background:var(--s2)}
+.res img{width:64px;height:47px;object-fit:cover;border-radius:6px;background:var(--s2);flex:none}
+.res .t{display:grid;flex:1}
+.res .n{font-size:15px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.res .y{font-size:13px;color:var(--mute);display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden}
+.msg{padding:14px 10px;font-size:14px;color:var(--mute)}
+.pips{display:inline-flex;gap:3px;flex:none}
+.pip{width:8px;height:8px;border-radius:50%}
+.pip.W{background:#efe6c8}.pip.U{background:#5aa7e6}.pip.B{background:#3b3542;box-shadow:inset 0 0 0 1px #8e8e98}.pip.R{background:#e8604f}.pip.G{background:#4cae72}.pip.C{box-shadow:inset 0 0 0 1px #8e8e98}
+</style>
+<div class="search" id="search">
+  <div class="chip" id="chip" hidden><span>Partner for <b id="chipName"></b></span><button id="chipX">Cancel</button></div>
+  <label class="field">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
+    <input id="q" type="search" placeholder="Add a commander" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="Search commanders">
+  </label>
+  <ul id="results" hidden></ul>
+</div>
+
+<style>
+.stage{display:grid;justify-items:center;gap:16px;padding:12px 0 26px}
+.wheel{position:relative;width:min(100%,56vh,440px);aspect-ratio:1}
+.disc{position:absolute;inset:0;border-radius:50%;overflow:hidden;box-shadow:0 0 0 1px var(--line),0 40px 90px -30px #000;background:var(--s1);transform:translateZ(0)}
+#spinner{position:absolute;inset:0;will-change:transform;cursor:pointer}
+#wheel{display:block;width:100%;height:100%}
+#wheel .dv line{stroke:var(--bg);stroke-width:1.5}
+#wheel .sp{stroke:var(--bg);stroke-width:.9}
+#wheel .rim{fill:none;stroke:rgba(255,255,255,.07);stroke-width:1}
+#hl{fill:none;stroke:#fff;stroke-width:2.2;stroke-linejoin:round;transition:opacity .3s}
+.ptr{position:absolute;left:50%;top:-11px;width:24px;height:30px;margin-left:-12px;transform-origin:50% 4px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.7));z-index:2;pointer-events:none}
+#hub{position:absolute;left:50%;top:50%;width:26%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:var(--bg);box-shadow:0 0 0 1px var(--line),0 10px 30px rgba(0,0,0,.7);font-weight:600;font-size:16px;letter-spacing:.01em;z-index:2;transition:transform .15s,color .2s}
+#hub:active{transform:translate(-50%,-50%) scale(.94)}
+#hub:disabled{color:var(--dim);cursor:default}
+.readout{text-align:center;min-height:82px;width:100%}
+#now{font-size:22px;font-weight:600;letter-spacing:-.015em;line-height:1.2;margin:0;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;text-wrap:balance}
+#sub{font-size:13px;color:var(--mute);margin:4px 0 0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+<section class="stage">
+  <div class="wheel">
+    <div class="disc"><div id="spinner"><svg id="wheel" viewBox="-100 -100 200 200" aria-hidden="true"></svg></div></div>
+    <svg class="ptr" id="ptr" viewBox="0 0 24 30" aria-hidden="true"><path d="M3 2.5h18a1.5 1.5 0 0 1 1.2 2.4L13.2 27a1.5 1.5 0 0 1-2.4 0L1.8 4.9A1.5 1.5 0 0 1 3 2.5z" fill="#fff"/></svg>
+    <button id="hub">Spin</button>
+  </div>
+  <div class="readout"><p id="now"></p><p id="sub"></p></div>
+  <p class="sr" role="status" id="status"></p>
+</section>
+
+<style>
+.list{margin-top:10px;transition:opacity .2s}
+.hd{display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:0 4px;border-bottom:1px solid var(--line)}
+.hd h2{font-size:13px;font-weight:500;color:var(--mute);margin:0}
+.hd h2 span{color:var(--dim);margin-left:6px}
+.hd button{font-size:13px;color:var(--mute);min-height:44px;padding:0 4px}
+.rows{list-style:none;margin:0 0 22px;padding:0}
+.row{display:flex;align-items:center;gap:12px;width:100%;padding:10px 4px;border-bottom:1px solid var(--line);text-align:left;min-height:62px}
+button.row:active{background:var(--s1)}
+.th{display:flex;gap:1px;width:56px;height:41px;border-radius:7px;overflow:hidden;flex:none;background:var(--s2)}
+.th img{flex:1;width:0;height:100%;object-fit:cover}
+.row.h .th{width:44px;height:32px;border-radius:6px}
+.txt{flex:1;display:grid}
+.nm{font-size:15px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sub{font-size:13px;color:var(--mute);display:flex;align-items:center;gap:7px;white-space:nowrap;overflow:hidden}
+.sub span:last-child{overflow:hidden;text-overflow:ellipsis}
+.row time{font-size:13px;color:var(--mute);flex:none}
+.more{width:20px;height:20px;color:var(--dim);flex:none}
+.empty{padding:16px 4px;font-size:14px;color:var(--mute);border-bottom:1px solid var(--line)}
+body.spinning .search,body.spinning .list{opacity:.45;pointer-events:none}
+footer{font-size:13px;color:var(--dim);text-align:center;padding:8px 12px 0}
+footer a{color:var(--mute)}
+</style>
+<section class="list">
+  <div class="hd"><h2>Decks<span id="count"></span></h2></div>
+  <ul class="rows" id="decks"></ul>
+</section>
+<section class="list">
+  <div class="hd"><h2>History</h2><button id="clr">Clear</button></div>
+  <ul class="rows" id="hist"></ul>
+</section>
+<footer>Card data and images from <a href="https://scryfall.com">Scryfall</a>. Magic: The Gathering is a trademark of Wizards of the Coast. Not affiliated with either.</footer>
+
+</div>
+
+<style>
+#ov{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center;background:rgba(5,5,7,.66);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);opacity:0;transition:opacity .24s}
+#ov.on{opacity:1}
+#ov[hidden]{display:none}
+.panel{width:100%;max-width:520px;max-height:88dvh;overflow:auto;background:var(--s1);border:1px solid var(--line);border-bottom:0;border-radius:22px 22px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom));transform:translateY(28px);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+#ov.on .panel{transform:none}
+#ov.center{align-items:center}
+#ov.center .panel{background:none;border:0;border-radius:0;padding:max(env(safe-area-inset-top),20px) 20px max(env(safe-area-inset-bottom),20px);transform:scale(.95)}
+#ov.center.on .panel{transform:none}
+.win{display:grid;justify-items:center;gap:16px;text-align:center}
+.win .lbl{font-size:13px;color:var(--mute);margin:0}
+.cards{display:flex;gap:10px;justify-content:center;width:100%}
+.cards img{width:min(76vw,320px,52dvh);aspect-ratio:488/680;border-radius:4.6%/3.4%;box-shadow:0 30px 70px rgba(0,0,0,.75);background:var(--s2)}
+.cards.two img{width:min(44vw,230px,40dvh)}
+.win h3{font-size:24px;line-height:1.15;font-weight:650;margin:0;letter-spacing:-.02em}
+.btns{display:flex;gap:10px;width:100%;max-width:340px}
+.btn{flex:1;height:50px;border-radius:14px;font-weight:600;font-size:16px;background:var(--s2);border:1px solid var(--line)}
+.btn.pri{background:#fff;color:#000;border-color:#fff}
+.menu h3,.pick h3{font-size:15px;font-weight:600;margin:0 4px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.it{display:block;width:100%;text-align:left;padding:14px 12px;border-radius:12px;font-size:16px}
+.it:active{background:var(--s2)}
+.it.danger{color:#ff6b62}
+.it.cancel{color:var(--mute);text-align:center;margin-top:4px}
+.pick p{font-size:13px;color:var(--mute);margin:0 4px 12px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.grid button{display:grid;gap:3px;text-align:left;padding:6px;border-radius:12px;border:1px solid transparent}
+.grid button.on{border-color:#fff}
+.grid img{width:100%;aspect-ratio:626/457;object-fit:cover;border-radius:7px;background:var(--s2);margin-bottom:3px}
+.grid span{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grid span+span{color:var(--mute)}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,16px);background:#f3f3f5;color:#000;padding:10px 16px;border-radius:999px;font-size:14px;font-weight:500;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;z-index:30;max-width:calc(100% - 32px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+<div id="ov" hidden><div class="panel" id="panel"></div></div>
+<div id="toast"></div>
+
+<script>
+{
+const API = 'https://api.scryfall.com';
+const R = 100, R0 = 26;               // wheel radius and hub radius, in SVG units
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const f = n => Math.round(n * 100) / 100;
+const LS = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+};
+const K = {decks: 'cw:decks:v1', hist: 'cw:hist:v1', sound: 'cw:sound:v1', rot: 'cw:rot:v1'};
+
+const S = {
+  decks: LS.get(K.decks, []),
+  hist: LS.get(K.hist, []),
+  sound: LS.get(K.sound, true),
+  rot: LS.get(K.rot, 0),
+  spinning: false,
+  partnerFor: null,
+  results: [],
+};
+if (!Array.isArray(S.decks)) S.decks = [];
+if (!Array.isArray(S.hist)) S.hist = [];
+
+const saveDecks = () => LS.set(K.decks, S.decks);
+const saveHist = () => LS.set(K.hist, S.hist);
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+/* ---------- random ---------- */
+const rand = () => { try { return crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296; } catch { return Math.random(); } };
+const randInt = n => Math.floor(rand() * n);
+
+/* ---------- Scryfall card -> the fields this app keeps ---------- */
+function norm(c) {
+  const f0 = (c.card_faces && c.card_faces[0]) || {};
+  const iu = c.image_uris || f0.image_uris || {};
+  return {
+    id: c.id,
+    oid: c.oracle_id || f0.oracle_id || '',
+    name: String(c.name || '').split(' // ')[0],
+    type: String(c.type_line || f0.type_line || '').split(' // ')[0],
+    ci: Array.isArray(c.color_identity) ? c.color_identity : [],
+    art: iu.art_crop || '',
+    full: iu.large || iu.normal || '',
+    artist: c.artist || f0.artist || '',
+    set: c.set_name || '',
+    year: String(c.released_at || '').slice(0, 4),
+  };
+}
+const ORDER = 'WUBRG';
+const ciOf = d => ORDER.split('').filter(x => d.cards.some(c => (c.ci || []).includes(x)));
+const pips = ci => `<span class="pips">${(ci.length ? ci : ['C']).map(x => `<i class="pip ${x}"></i>`).join('')}</span>`;
+const deckName = d => d.cards.map(c => c.name).join(' + ');
+const onWheel = c => S.decks.some(d => d.cards.some(x => (c.oid && x.oid === c.oid) || x.name === c.name));
+
+/* ---------- wheel geometry ---------- */
+// Angles are degrees clockwise from 12 o'clock.
+const P = (deg, r) => { const a = deg * Math.PI / 180; return [r * Math.sin(a), -r * Math.cos(a)]; };
+function wedge(a0, a1) {
+  if (a1 - a0 >= 359.99) return `M0,${-R}A${R},${R} 0 1 1 0,${R}A${R},${R} 0 1 1 0,${-R}Z`;
+  const [x0, y0] = P(a0, R), [x1, y1] = P(a1, R);
+  return `M0,0L${f(x0)},${f(y0)}A${R},${R} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${f(x1)},${f(y1)}Z`;
+}
+// Box around the part of a wedge that shows outside the hub, so the art centres on what you can see.
+function box(a0, a1) {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (let i = 0; i <= 32; i++) {
+    const d = a0 + (a1 - a0) * i / 32;
+    for (const r of [R0, R]) {
+      const [x, y] = P(d, r);
+      x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y);
+    }
+  }
+  return {x: f(x0), y: f(y0), w: f(x1 - x0), h: f(y1 - y0)};
+}
+
+function drawWheel() {
+  const N = S.decks.length, svg = $('#wheel');
+  if (!N) {
+    svg.innerHTML = `<circle r="${R - 1}" fill="#111114"/><circle r="${R - 8}" fill="none" stroke="#2a2a31" stroke-width="1" stroke-dasharray="1.5 3.5"/>`;
+    return;
+  }
+  const a = 360 / N;
+  let defs = '', body = '', lines = '';
+  S.decks.forEach((d, i) => {
+    const parts = d.cards.length > 1 ? [[-a / 2, 0], [0, a / 2]] : [[-a / 2, a / 2]];
+    let g = '';
+    parts.forEach(([a0, a1], j) => {
+      const id = `c${i}_${j}`, b = box(a0, a1), c = d.cards[j], p = wedge(a0, a1);
+      defs += `<clipPath id="${id}"><path d="${p}"/></clipPath>`;
+      g += `<path d="${p}" fill="${(i + j) % 2 ? '#17171b' : '#1d1d22'}"/>`;
+      if (c.art) g += `<image href="${esc(c.art)}" x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" preserveAspectRatio="xMidYMid slice" clip-path="url(#${id})"/>`;
+    });
+    if (parts.length > 1) g += `<line class="sp" x1="0" y1="0" x2="0" y2="${-R}"/>`;
+    body += `<g transform="rotate(${f(i * a)})">${g}</g>`;
+    if (N > 1) { const [x, y] = P(i * a + a / 2, R); lines += `<line x1="0" y1="0" x2="${f(x)}" y2="${f(y)}"/>`; }
+  });
+  svg.innerHTML = `<defs>${defs}</defs>${body}<g class="dv">${lines}</g><circle class="rim" r="${R - .5}"/><path id="hl" d=""/>`;
+}
+
+const setRot = () => { $('#spinner').style.transform = `rotate(${S.rot}deg)`; };
+// Which slice sits under the pointer (12 o'clock) at a given rotation.
+const idxAt = rot => { const N = S.decks.length; if (!N) return -1; const a = 360 / N; return Math.round((((-rot) % 360) + 360) % 360 / a) % N; };
+
+function highlight(i) {
+  const hl = $('#hl'); if (!hl) return;
+  if (i < 0) { hl.setAttribute('d', ''); return; }
+  const a = 360 / S.decks.length;
+  hl.setAttribute('d', S.decks.length > 1 ? wedge(-a / 2, a / 2) : '');
+  hl.setAttribute('transform', `rotate(${f(i * a)})`);
+}
+
+function readout(k) {
+  const N = S.decks.length;
+  $('#now').textContent = N ? deckName(S.decks[k < 0 ? 0 : k]) : 'No decks yet';
+  $('#sub').textContent = !N ? 'Search above to add your commanders'
+    : N === 1 ? 'Add one more deck to spin'
+    : `${N} decks on the wheel`;
+  $('#hub').disabled = N < 2;
+}
+
+/* ---------- sound ---------- */
+let ac = null;
+function audio() {
+  if (!S.sound) return;
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    if (ac.state === 'suspended') ac.resume();
+  } catch { ac = null; }
+}
+function tone(freq, dur, vol, type) {
+  if (!S.sound || !ac) return;
+  try {
+    const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(ac.destination);
+    o.start(t); o.stop(t + dur + 0.02);
+  } catch {}
+}
+const tick = () => tone(1700, 0.035, 0.05, 'triangle');
+const chime = () => { tone(660, 0.6, 0.07, 'sine'); setTimeout(() => tone(990, 0.8, 0.05, 'sine'), 110); };
+
+/* ---------- spin ---------- */
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function kick() {
+  try { $('#ptr').animate([{transform: 'rotate(-18deg)'}, {transform: 'rotate(0)'}], {duration: 140, easing: 'ease-out'}); } catch {}
+}
+function spin() {
+  const N = S.decks.length;
+  if (S.spinning || N < 2) return;
+  audio();
+  const a = 360 / N;
+  const w = randInt(N);                        // winner, chosen up front, uniformly at random
+  const off = (rand() - 0.5) * a * 0.76;        // land somewhere inside the slice, not dead centre
+  const start = S.rot;
+  const want = -(w * a + off);
+  const delta = (((want - start) % 360) + 360) % 360;
+  const target = start + delta + 360 * (reduced ? 1 : 5 + randInt(3));
+  const dur = reduced ? 1200 : 5000 + rand() * 1000;
+  const t0 = performance.now();
+  let last = idxAt(start);
+  S.spinning = true;
+  document.body.classList.add('spinning');
+  highlight(-1);
+  hideResults();
+  const step = now => {
+    const t = Math.min(1, (now - t0) / dur);
+    const e = 1 - Math.pow(1 - t, 4);           // ease-out: fast start, long slow finish
+    S.rot = start + (target - start) * e;
+    setRot();
+    const k = idxAt(S.rot);
+    if (k !== last) { last = k; tick(); kick(); readout(k); }
+    if (t < 1) requestAnimationFrame(step); else done(w);
+  };
+  requestAnimationFrame(step);
+}
+function done(w) {
+  S.rot = ((S.rot % 360) + 360) % 360;
+  setRot();
+  LS.set(K.rot, S.rot);
+  S.spinning = false;
+  document.body.classList.remove('spinning');
+  const d = S.decks[w];
+  readout(w);
+  highlight(w);
+  chime();
+  $('#status').textContent = `Picked ${deckName(d)}`;
+  S.hist.unshift({t: Date.now(), cards: d.cards.map(c => ({name: c.name, art: c.art}))});
+  S.hist = S.hist.slice(0, 30);
+  saveHist();
+  renderHist();
+  setTimeout(() => showWinner(d), 450);
+}
+
+/* ---------- panels ---------- */
+const ov = $('#ov'), panel = $('#panel');
+function openPanel(html, center) {
+  panel.innerHTML = html;
+  panel.scrollTop = 0;
+  panel.onclick = null;
+  ov.classList.toggle('center', !!center);
+  if (ov.hidden) {
+    ov.hidden = false;
+    requestAnimationFrame(() => requestAnimationFrame(() => ov.classList.add('on')));
+  } else ov.classList.add('on');
+}
+function closePanel() {
+  ov.classList.remove('on');
+  setTimeout(() => { if (!ov.classList.contains('on')) { ov.hidden = true; panel.innerHTML = ''; } }, 260);
+}
+ov.addEventListener('click', e => { if (e.target === ov || e.target.closest('[data-close]')) closePanel(); });
+addEventListener('keydown', e => { if (e.key === 'Escape') { if (!ov.hidden) closePanel(); hideResults(); } });
+
+function showWinner(d) {
+  const two = d.cards.length > 1;
+  openPanel(`<div class="win">
+    <p class="lbl">${two ? 'Your commanders' : 'Your commander'}</p>
+    <div class="cards${two ? ' two' : ''}">${d.cards.map(c => `<img src="${esc(c.full)}" alt="${esc(c.name)}">`).join('')}</div>
+    <h3>${esc(deckName(d))}</h3>
+    <div class="btns"><button class="btn" data-close>Done</button><button class="btn pri" id="again">Spin again</button></div>
+  </div>`, true);
+  panel.onclick = e => { if (e.target.closest('#again')) { closePanel(); setTimeout(spin, 320); } };
+}
+
+function deckMenu(id) {
+  const d = S.decks.find(x => x.id === id); if (!d) return;
+  const acts = [];
+  d.cards.forEach((c, j) => acts.push([d.cards.length > 1 ? `Change art: ${c.name}` : 'Change art', () => artPicker(id, j), '', true]));
+  if (d.cards.length === 1) acts.push(['Add partner or background', () => startPartner(id)]);
+  else acts.push([`Remove ${d.cards[1].name}`, () => { d.cards.pop(); saveDecks(); renderAll(); }]);
+  acts.push(['Remove from wheel', () => { S.decks = S.decks.filter(x => x.id !== id); saveDecks(); renderAll(); toast(`Removed ${deckName(d)}`); }, 'danger']);
+  openPanel(`<div class="menu"><h3>${esc(deckName(d))}</h3>${acts.map((x, i) => `<button class="it ${x[2] || ''}" data-a="${i}">${esc(x[0])}</button>`).join('')}<button class="it cancel" data-close>Cancel</button></div>`);
+  panel.onclick = e => {
+    const b = e.target.closest('[data-a]'); if (!b) return;
+    const x = acts[+b.dataset.a];
+    if (!x[3]) closePanel();
+    x[1]();
+  };
+}
+
+async function artPicker(id, j) {
+  const d = S.decks.find(x => x.id === id); if (!d) return;
+  const c = d.cards[j];
+  openPanel(`<div class="pick"><h3>${esc(c.name)}</h3><p>Choose the art for this slice</p><div class="grid" id="arts"><p class="msg">Loading printings…</p></div><button class="it cancel" data-close>Cancel</button></div>`);
+  const q = c.oid ? `oracleid:${c.oid}` : `!"${c.name}"`;
+  try {
+    const r = await fetch(`${API}/cards/search?q=${encodeURIComponent(q)}&unique=art&order=released&dir=desc`, {headers: {Accept: 'application/json'}});
+    if (!r.ok) throw new Error(r.status);
+    const prints = (await r.json()).data.map(norm).filter(p => p.art);
+    const grid = $('#arts'); if (!grid) return;
+    grid.innerHTML = prints.map((p, k) => `<button data-k="${k}" class="${p.art === c.art ? 'on' : ''}"><img src="${esc(p.art)}" alt="" loading="lazy"><span>${esc(p.set)}${p.year ? ' · ' + esc(p.year) : ''}</span><span>${esc(p.artist)}</span></button>`).join('');
+    panel.onclick = e => {
+      const b = e.target.closest('[data-k]'); if (!b) return;
+      const p = prints[+b.dataset.k];
+      Object.assign(c, {id: p.id, art: p.art, full: p.full, artist: p.artist, set: p.set, year: p.year});
+      saveDecks(); renderAll(); closePanel(); toast('Art updated');
+    };
+  } catch {
+    const grid = $('#arts'); if (grid) grid.innerHTML = `<p class="msg">Couldn't load printings. Check your connection and try again.</p>`;
+  }
+}
+
+/* ---------- search ---------- */
+const qEl = $('#q'), resEl = $('#results');
+let timer = 0, ctl = null, kb = -1;
+function showResults(html) { resEl.innerHTML = html; resEl.hidden = false; }
+function hideResults() { resEl.hidden = true; kb = -1; }
+qEl.addEventListener('input', () => {
+  clearTimeout(timer);
+  const v = qEl.value.trim();
+  if (v.length < 2) { ctl?.abort(); hideResults(); return; }
+  timer = setTimeout(() => search(v), 260);
+});
+qEl.addEventListener('focus', () => { if (qEl.value.trim().length >= 2 && resEl.innerHTML) resEl.hidden = false; });
+qEl.addEventListener('keydown', e => {
+  const items = [...resEl.querySelectorAll('.res')];
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    if (!items.length) return;
+    e.preventDefault();
+    kb = (kb + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length;
+    items.forEach((x, i) => x.classList.toggle('kb', i === kb));
+    items[kb].scrollIntoView({block: 'nearest'});
+  } else if (e.key === 'Enter') {
+    e.preventDefault();
+    const c = S.results[kb >= 0 ? kb : 0];
+    if (c && !resEl.hidden) add(c);
+  }
+});
+async function search(v) {
+  ctl?.abort();
+  ctl = new AbortController();
+  showResults('<li class="msg">Searching…</li>');
+  // is:commander = anything that can be your commander; backgrounds are added so they can be paired.
+  const q = `(is:commander or t:background) ${v}`;
+  try {
+    const r = await fetch(`${API}/cards/search?q=${encodeURIComponent(q)}&order=edhrec&unique=cards`, {signal: ctl.signal, headers: {Accept: 'application/json'}});
+    if (r.status === 404 || r.status === 400) { S.results = []; showResults('<li class="msg">No commanders match that.</li>'); return; }
+    if (!r.ok) throw new Error(r.status);
+    S.results = (await r.json()).data.map(norm).filter(c => c.art).slice(0, 8);
+    kb = -1;
+    showResults(S.results.length ? S.results.map((c, i) => `<li><button class="res" data-i="${i}"><img src="${esc(c.art)}" alt=""><span class="t"><span class="n">${esc(c.name)}</span><span class="y">${pips(c.ci)}<span>${esc(c.type)}</span></span></span></button></li>`).join('') : '<li class="msg">No commanders match that.</li>');
+  } catch (err) {
+    if (err.name === 'AbortError') return;
+    S.results = [];
+    showResults(`<li class="msg">Couldn't reach Scryfall. Check your connection.</li>`);
+  }
+}
+resEl.addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) add(S.results[+b.dataset.i]); });
+document.addEventListener('pointerdown', e => { if (!e.target.closest('#search')) hideResults(); });
+
+function add(c) {
+  if (!c) return;
+  if (onWheel(c)) { toast(`${c.name} is already on the wheel`); return; }
+  if (S.partnerFor) {
+    const d = S.decks.find(x => x.id === S.partnerFor);
+    if (d && d.cards.length < 2) { d.cards.push(c); toast(`Paired with ${d.cards[0].name}`); }
+    endPartner();
+  } else {
+    S.decks.push({id: uid(), cards: [c]});
+    toast(`Added ${c.name}`);
+  }
+  saveDecks();
+  qEl.value = '';
+  S.results = [];
+  hideResults();
+  qEl.blur();
+  renderAll();
+}
+function startPartner(id) {
+  const d = S.decks.find(x => x.id === id); if (!d) return;
+  S.partnerFor = id;
+  $('#chipName').textContent = d.cards[0].name;
+  $('#chip').hidden = false;
+  qEl.placeholder = 'Search partner or background';
+  scrollTo({top: 0, behavior: reduced ? 'auto' : 'smooth'});
+  setTimeout(() => qEl.focus(), 50);
+}
+function endPartner() {
+  S.partnerFor = null;
+  $('#chip').hidden = true;
+  qEl.placeholder = 'Add a commander';
+}
+$('#chipX').addEventListener('click', () => { endPartner(); qEl.value = ''; hideResults(); });
+
+/* ---------- lists ---------- */
+const MORE = `<svg class="more" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg>`;
+function renderDecks() {
+  $('#count').textContent = S.decks.length ? String(S.decks.length) : '';
+  $('#decks').innerHTML = S.decks.length ? S.decks.map(d => {
+    const artists = [...new Set(d.cards.map(c => c.artist).filter(Boolean))].join(' & ');
+    return `<li><button class="row" data-id="${esc(d.id)}">
+      <span class="th">${d.cards.map(c => `<img src="${esc(c.art)}" alt="">`).join('')}</span>
+      <span class="txt"><span class="nm">${esc(deckName(d))}</span><span class="sub">${pips(ciOf(d))}<span>${artists ? 'Illus. ' + esc(artists) : ''}</span></span></span>${MORE}</button></li>`;
+  }).join('') : '<li class="empty">Search for a commander to put it on the wheel.</li>';
+}
+$('#decks').addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (b && !S.spinning) deckMenu(b.dataset.id); });
+
+function when(t) {
+  const d = new Date(t), now = new Date();
+  const time = d.toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'});
+  const day = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const diff = Math.round((day(now) - day(d)) / 864e5);
+  if (diff === 0) return time;
+  if (diff === 1) return 'Yesterday';
+  return d.toLocaleDateString([], {month: 'short', day: 'numeric'});
+}
+function renderHist() {
+  $('#clr').hidden = !S.hist.length;
+  $('#hist').innerHTML = S.hist.length ? S.hist.map(h => `<li class="row h">
+    <span class="th">${(h.cards || []).map(c => `<img src="${esc(c.art)}" alt="">`).join('')}</span>
+    <span class="txt"><span class="nm">${esc((h.cards || []).map(c => c.name).join(' + '))}</span></span>
+    <time>${esc(when(h.t))}</time></li>`).join('') : '<li class="empty">Your picks will show up here.</li>';
+}
+let clrArmed = 0;
+$('#clr').addEventListener('click', () => {
+  const b = $('#clr');
+  if (!clrArmed) { clrArmed = setTimeout(() => { clrArmed = 0; b.textContent = 'Clear'; }, 3000); b.textContent = 'Tap again to clear'; return; }
+  clearTimeout(clrArmed); clrArmed = 0; b.textContent = 'Clear';
+  S.hist = []; saveHist(); renderHist();
+});
+
+/* ---------- misc ---------- */
+let toastT = 0;
+function toast(msg) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('on');
+  clearTimeout(toastT);
+  toastT = setTimeout(() => t.classList.remove('on'), 1800);
+}
+function setSound() { $('#snd').setAttribute('aria-pressed', String(!!S.sound)); }
+$('#snd').addEventListener('click', () => { S.sound = !S.sound; LS.set(K.sound, S.sound); setSound(); if (S.sound) { audio(); tick(); } });
+$('#hub').addEventListener('click', spin);
+$('#spinner').addEventListener('click', spin);
+
+function renderAll() {
+  drawWheel();
+  renderDecks();
+  renderHist();
+  readout(idxAt(S.rot));
+}
+setSound();
+setRot();
+renderAll();
+}
+</script>
+</body>
+</html>
