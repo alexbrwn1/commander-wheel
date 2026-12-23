@@ -44,6 +44,8 @@ h1{font-size:17px;font-weight:600;letter-spacing:-.01em;margin:0}
   </button>
 </header>
 
+<div id="vWheel">
+
 <style>
 .search{position:relative;margin:6px 0 14px;z-index:5;transition:opacity .2s}
 .field{display:flex;align-items:center;gap:10px;height:48px;padding:0 14px;background:var(--s1);border:1px solid var(--line);border-radius:14px;transition:border-color .2s}
@@ -138,6 +140,66 @@ footer a{color:var(--mute)}
   <div class="hd"><h2>History</h2><button id="clr">Clear</button></div>
   <ul class="rows" id="hist"></ul>
 </section>
+</div><!-- /vWheel -->
+
+<style>
+[hidden]{display:none!important}
+body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+#toast{bottom:calc(76px + env(safe-area-inset-bottom))}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;background:rgba(10,10,12,.9);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);display:flex;justify-content:center;transition:opacity .2s}
+.tabs button{flex:1;max-width:260px;height:56px;font-size:14px;font-weight:600;color:var(--mute);display:flex;align-items:center;justify-content:center;gap:7px}
+.tabs button[aria-pressed=true]{color:var(--ink)}
+.tabs i{width:7px;height:7px;border-radius:50%;background:#fff}
+body.spinning .tabs{opacity:.45;pointer-events:none}
+.wide{display:block;width:100%;margin:10px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.ch{min-height:36px;padding:0 13px;border-radius:999px;border:1px solid var(--line);background:var(--s1);font-size:14px;color:var(--mute);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ch[aria-pressed=true]{background:#fff;color:#000;border-color:#fff}
+.filters{display:grid;gap:8px;margin:16px 0}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 18px}
+.tile{background:var(--s1);border:1px solid var(--line);border-radius:16px;padding:14px}
+.tile b{display:block;font-size:26px;line-height:1.2;font-weight:650;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile b.name{font-size:16px;line-height:31px}
+.tile span{display:block;font-size:13px;color:var(--mute)}
+.pct{font-size:16px;font-weight:600;flex:none;font-variant-numeric:tabular-nums}
+#form{position:fixed;inset:0;z-index:15;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:0 max(env(safe-area-inset-right),16px) calc(40px + env(safe-area-inset-bottom)) max(env(safe-area-inset-left),16px)}
+.fin{max-width:520px;margin:0 auto}
+.fhd{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;background:var(--bg);padding-top:max(env(safe-area-inset-top),8px);min-height:56px;border-bottom:1px solid var(--line)}
+.fhd h2{font-size:16px;margin:0;font-weight:600}
+.fhd button{min-height:44px;padding:0 4px;color:var(--mute)}
+.fhd .save{color:#fff;font-weight:600}
+.lab{font-size:13px;color:var(--mute);margin:20px 0 8px}
+.inp{width:100%;height:46px;padding:0 13px;background:var(--s1);border:1px solid var(--line);border-radius:12px;color:var(--ink);font:inherit;font-size:16px;outline:none;-webkit-appearance:none;appearance:none}
+.inp:focus{border-color:#4a4a55}
+.inp::placeholder{color:var(--dim)}
+.pl{background:var(--s1);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:10px;display:grid;gap:10px}
+.pl .inp{background:var(--s2)}
+.pl .top{display:flex;align-items:center;gap:8px}
+.pl .top .you{flex:1;font-weight:600;padding-left:2px}
+.pl .rm{width:44px;height:44px;flex:none;color:var(--mute);font-size:22px;margin-right:-8px}
+.pl .ch{background:var(--s2)}
+.pl .ch[aria-pressed=true]{background:#fff}
+.cm{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:500}
+.cm .th{width:44px;height:32px;border-radius:6px}
+.cm span:nth-child(2){flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cm button{width:44px;height:36px;color:var(--mute);font-size:20px;margin-right:-8px}
+.fres{list-style:none;margin:0;padding:4px;border-radius:12px;background:#141418;border:1px solid var(--line);max-height:270px;overflow:auto}
+.hint{font-size:13px;color:var(--mute);margin:8px 0 0}
+.del{color:#ff6b62;width:100%;min-height:48px;margin-top:14px}
+.bk{display:flex;gap:10px}
+.bk .btn{font-size:14px;height:46px}
+</style>
+<div id="vGames" hidden>
+  <button class="btn pri wide" id="logBtn">Log a game</button>
+  <div id="games"></div>
+  <section class="list">
+    <div class="hd"><h2>Backup</h2></div>
+    <p class="hint">Everything is stored on this device only. Save a backup file now and then so a lost phone doesn't lose your games.</p>
+    <p class="hint" id="bkWhen"></p>
+    <div class="bk" style="margin:12px 0 26px"><button class="btn" id="bkSave">Save backup</button><button class="btn" id="bkLoad">Restore backup</button></div>
+    <input type="file" id="bkFile" accept=".json,application/json" hidden>
+  </section>
+</div>
 <footer>Card data and images from <a href="https://scryfall.com">Scryfall</a>. Magic: The Gathering is a trademark of Wizards of the Coast. Not affiliated with either.</footer>
 
 </div>
@@ -176,6 +238,11 @@ footer a{color:var(--mute)}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 </style>
 <div id="ov" hidden><div class="panel" id="panel"></div></div>
+<nav class="tabs" aria-label="Sections">
+  <button data-tab="wheel" aria-pressed="true">Wheel</button>
+  <button data-tab="games" aria-pressed="false">Games<i id="openDot" hidden></i></button>
+</nav>
+<div id="form" role="dialog" aria-modal="true" aria-label="Game details" hidden></div>
 <div id="toast"></div>
 
 <script>
@@ -402,8 +469,12 @@ function showWinner(d) {
     <div class="cards${two ? ' two' : ''}">${d.cards.map(c => `<img src="${esc(c.full)}" alt="${esc(c.name)}">`).join('')}</div>
     <h3>${esc(deckName(d))}</h3>
     <div class="btns"><button class="btn" data-close>Done</button><button class="btn pri" id="again">Spin again</button></div>
+    <button class="it cancel" id="logThis">Log this game</button>
   </div>`, true);
-  panel.onclick = e => { if (e.target.closest('#again')) { closePanel(); setTimeout(spin, 320); } };
+  panel.onclick = e => {
+    if (e.target.closest('#logThis')) { closePanel(); openForm(null, d.cards); }
+    if (e.target.closest('#again')) { closePanel(); setTimeout(spin, 320); }
+  };
 }
 
 function deckMenu(id) {
@@ -470,19 +541,23 @@ qEl.addEventListener('keydown', e => {
     if (c && !resEl.hidden) add(c);
   }
 });
+// is:commander = anything that can be your commander; backgrounds are added so they can be paired.
+async function fetchCards(v, signal) {
+  const q = `(is:commander or t:background) ${v}`;
+  const r = await fetch(`${API}/cards/search?q=${encodeURIComponent(q)}&order=edhrec&unique=cards`, {signal, headers: {Accept: 'application/json'}});
+  if (r.status === 404 || r.status === 400) return [];
+  if (!r.ok) throw new Error(r.status);
+  return (await r.json()).data.map(norm).filter(c => c.art).slice(0, 8);
+}
+const cardLine = c => `<img src="${esc(c.art)}" alt=""><span class="t"><span class="n">${esc(c.name)}</span><span class="y">${pips(c.ci)}<span>${esc(c.type)}</span></span></span>`;
 async function search(v) {
   ctl?.abort();
   ctl = new AbortController();
   showResults('<li class="msg">Searching…</li>');
-  // is:commander = anything that can be your commander; backgrounds are added so they can be paired.
-  const q = `(is:commander or t:background) ${v}`;
   try {
-    const r = await fetch(`${API}/cards/search?q=${encodeURIComponent(q)}&order=edhrec&unique=cards`, {signal: ctl.signal, headers: {Accept: 'application/json'}});
-    if (r.status === 404 || r.status === 400) { S.results = []; showResults('<li class="msg">No commanders match that.</li>'); return; }
-    if (!r.ok) throw new Error(r.status);
-    S.results = (await r.json()).data.map(norm).filter(c => c.art).slice(0, 8);
+    S.results = await fetchCards(v, ctl.signal);
     kb = -1;
-    showResults(S.results.length ? S.results.map((c, i) => `<li><button class="res" data-i="${i}"><img src="${esc(c.art)}" alt=""><span class="t"><span class="n">${esc(c.name)}</span><span class="y">${pips(c.ci)}<span>${esc(c.type)}</span></span></span></button></li>`).join('') : '<li class="msg">No commanders match that.</li>');
+    showResults(S.results.length ? S.results.map((c, i) => `<li><button class="res" data-i="${i}">${cardLine(c)}</button></li>`).join('') : '<li class="msg">No commanders match that.</li>');
   } catch (err) {
     if (err.name === 'AbortError') return;
     S.results = [];
@@ -577,6 +652,337 @@ $('#snd').addEventListener('click', () => { S.sound = !S.sound; LS.set(K.sound, 
 $('#hub').addEventListener('click', spin);
 $('#spinner').addEventListener('click', spin);
 
+/* ---------- games: storage ---------- */
+// A game: {id, t, group, result: 'open'|'win'|'draw', players: [{name, me, cmd: [{name, art, ci}], first, won}]}
+const GK = {games: 'cw:games:v1', backup: 'cw:backup:v1'};
+const YOU = 'You';
+const low = s => String(s || '').trim().toLowerCase();
+const cleanCmd = c => ({
+  name: String((c && c.name) || '').trim().slice(0, 120),
+  art: /^https:\/\//.test((c && c.art) || '') ? c.art : '',
+  ci: c && Array.isArray(c.ci) ? c.ci.filter(x => ORDER.includes(x) && x.length === 1) : [],
+});
+function cleanGame(g) {
+  if (!g || !Number.isFinite(g.t) || !Array.isArray(g.players)) return null;
+  let first = false, won = false, me = false;
+  const players = g.players.filter(p => p && typeof p === 'object').slice(0, 12).map(p => {
+    const o = {name: p.me && !me ? YOU : String(p.name || '').trim().slice(0, 40), me: !!p.me && !me,
+      cmd: (Array.isArray(p.cmd) ? p.cmd : []).slice(0, 2).map(cleanCmd).filter(c => c.name),
+      first: !!p.first && !first, won: g.result === 'win' && !!p.won && !won};
+    me = me || o.me; first = first || o.first; won = won || o.won;
+    return o;
+  }).filter(p => p.name);
+  if (!players.length) return null;
+  return {id: String(g.id || uid()), t: g.t, group: String(g.group || '').trim().slice(0, 40), players,
+    result: won ? 'win' : g.result === 'draw' ? 'draw' : 'open'};
+}
+const readGames = () => { const v = LS.get(GK.games, []); return (Array.isArray(v) ? v : []).map(cleanGame).filter(Boolean); };
+let games = readGames();
+// Unlike the wheel, a game that silently failed to save would be a real loss, so report it.
+function storeGames(next) {
+  try { localStorage.setItem(GK.games, JSON.stringify(next)); }
+  catch { toast("Couldn't save. This device's storage is full or blocked."); return false; }
+  games = next;
+  try { navigator.storage?.persist?.().catch(() => {}); } catch {}
+  return true;
+}
+
+/* ---------- games: stats ---------- */
+const cmdName = p => p.cmd.map(c => c.name).sort().join(' + ');
+const pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '–';
+const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+function tally(list, keyOf) {
+  const m = new Map();
+  list.forEach(([g, p]) => {
+    const name = keyOf(p); if (!name) return;
+    const k = low(name), r = m.get(k) || {name, cmd: p.cmd, n: 0, w: 0};
+    r.n++; if (p.won) r.w++;
+    m.set(k, r);
+  });
+  return [...m.values()].sort((a, b) => b.n - a.n || b.w - a.w || a.name.localeCompare(b.name));
+}
+// Only finished games count. A draw is a game played that nobody won.
+function stats(all) {
+  const fin = all.filter(g => g.result !== 'open').sort((a, b) => a.t - b.t);
+  const seats = fin.flatMap(g => g.players.map(p => [g, p]));
+  const mine = seats.filter(([, p]) => p.me);
+  const mineFirst = mine.filter(([, p]) => p.first);
+  const firsts = fin.filter(g => g.players.some(p => p.first));
+  let run = 0, streak = 0;
+  mine.forEach(([, p]) => { run = p.won ? run + 1 : 0; streak = Math.max(streak, run); });
+  const beat = tally(mine.flatMap(([g]) => g.players.filter(p => p.won && !p.me).map(p => [g, p])), p => p.name);
+  return {
+    n: fin.length, mine: mine.length, wins: mine.filter(([, p]) => p.won).length, streak,
+    firstN: firsts.length, firstW: firsts.filter(g => g.players.some(p => p.first && p.won)).length,
+    myFirstN: mineFirst.length, myFirstW: mineFirst.filter(([, p]) => p.won).length,
+    nemesis: beat[0] || null,
+    players: tally(seats, p => p.name),
+    cmdMine: tally(mine, cmdName), cmdAll: tally(seats, cmdName),
+  };
+}
+
+/* ---------- games: tab ---------- */
+const yearOf = g => String(new Date(g.t).getFullYear());
+const F = {year: String(new Date().getFullYear()), group: '', cmds: 'mine', allCmds: false, allGames: false};
+const uniq = a => { const m = new Map(); a.forEach(x => { if (x && !m.has(low(x))) m.set(low(x), x); }); return [...m.values()]; };
+const byNew = () => [...games].sort((a, b) => b.t - a.t);
+const thumbs = cs => `<span class="th">${cs.map(c => c.art ? `<img src="${esc(c.art)}" alt="" loading="lazy">` : '').join('')}</span>`;
+const chipRow = (attr, opts, cur) => `<div class="chips">${opts.map(([v, l]) => `<button class="ch" ${attr}="${esc(v)}" aria-pressed="${v === cur}">${esc(l)}</button>`).join('')}</div>`;
+const tile = (v, l, s, name) => `<div class="tile"><b${name ? ' class="name"' : ''}>${esc(v)}</b><span>${esc(l)}</span>${s ? `<span>${esc(s)}</span>` : ''}</div>`;
+const winRow = (r, art) => `<li class="row">${art ? thumbs(r.cmd) : ''}<span class="txt"><span class="nm">${esc(r.name)}</span><span class="sub">${plural(r.n, 'game')} · ${plural(r.w, 'win')}</span></span><span class="pct">${pct(r.w, r.n)}</span></li>`;
+function gameRow(g) {
+  const w = g.players.find(p => p.won);
+  const title = g.result === 'open' ? 'Still playing' : g.result === 'draw' ? 'Draw' : w.me ? 'You won' : `${w.name} won`;
+  const lead = w || g.players.find(p => p.me) || g.players[0];
+  const d = new Date(g.t);
+  const date = d.toLocaleDateString([], {month: 'short', day: 'numeric', ...(d.getFullYear() === new Date().getFullYear() ? {} : {year: 'numeric'})});
+  return `<li><button class="row" data-g="${esc(g.id)}">${thumbs(lead.cmd)}<span class="txt"><span class="nm">${esc(title)}</span><span class="sub"><span>${esc([g.group, g.players.map(p => p.name).join(', ')].filter(Boolean).join(' · '))}</span></span></span><time>${esc(date)}</time></button></li>`;
+}
+function renderGames() {
+  $('#openDot').hidden = !games.some(g => g.result === 'open');
+  const last = LS.get(GK.backup, 0);
+  $('#bkWhen').textContent = last ? `Last backup: ${new Date(last).toLocaleDateString([], {month: 'short', day: 'numeric', year: 'numeric'})}` : '';
+  const el = $('#games');
+  if (!games.length) { el.innerHTML = '<p class="empty" style="margin-top:14px">Log a game to start your stats: who played, their commanders, who went first and who won.</p>'; return; }
+  const sorted = byNew(), thisYear = String(new Date().getFullYear());
+  const years = [...new Set([thisYear, ...sorted.map(yearOf)])].sort().reverse();
+  const groups = uniq(sorted.map(g => g.group));
+  if (F.year && !years.includes(F.year)) F.year = '';
+  if (F.group && !groups.some(x => low(x) === low(F.group))) F.group = '';
+  const pick = sorted.filter(g => (!F.year || yearOf(g) === F.year) && (!F.group || low(g.group) === low(F.group)));
+  const open = sorted.filter(g => g.result === 'open'), done = pick.filter(g => g.result !== 'open');
+  const s = stats(pick), cmds = F.cmds === 'mine' ? s.cmdMine : s.cmdAll, top = s.cmdMine[0];
+  let h = '';
+  if (open.length) h += `<div class="hd" style="margin-top:14px"><h2>In progress</h2></div><ul class="rows">${open.map(gameRow).join('')}</ul>`;
+  h += `<div class="filters">${chipRow('data-year', [...years.map(y => [y, y]), ['', 'All time']], F.year)}${groups.length ? chipRow('data-group', [['', 'All groups'], ...groups.map(x => [x, x])], F.group) : ''}</div>`;
+  if (!s.n) h += '<p class="empty">No finished games here yet.</p>';
+  else {
+    h += `<div class="tiles">${tile(s.n, s.n === 1 ? 'game played' : 'games played')}
+      ${tile(pct(s.wins, s.mine), 'your win rate', `${s.wins} of ${s.mine}`)}
+      ${tile(top ? top.name : '–', 'your most played', top ? plural(top.n, 'game') : '', true)}
+      ${tile(s.streak, 'your best win streak')}
+      ${tile(pct(s.firstW, s.firstN), 'won by first player', `${s.firstW} of ${s.firstN}`)}
+      ${tile(pct(s.myFirstW, s.myFirstN), 'your wins going first', `${s.myFirstW} of ${s.myFirstN}`)}
+      ${s.nemesis ? tile(s.nemesis.name, 'beats you most', plural(s.nemesis.n, 'time'), true) : ''}</div>`;
+    h += `<div class="hd"><h2>Players</h2></div><ul class="rows">${s.players.map(r => winRow(r)).join('')}</ul>`;
+    h += `<div class="hd"><h2>Commanders</h2></div><div style="margin:12px 0 4px">${chipRow('data-cmds', [['mine', 'Mine'], ['all', 'Everyone']], F.cmds)}</div>
+      <ul class="rows">${cmds.length ? (F.allCmds ? cmds : cmds.slice(0, 8)).map(r => winRow(r, true)).join('') : '<li class="empty">No commanders recorded.</li>'}${!F.allCmds && cmds.length > 8 ? `<li><button class="it cancel" data-more="allCmds">Show all ${cmds.length}</button></li>` : ''}</ul>`;
+    h += `<div class="hd"><h2>Games<span>${done.length}</span></h2></div><ul class="rows">${(F.allGames ? done : done.slice(0, 10)).map(gameRow).join('')}${!F.allGames && done.length > 10 ? `<li><button class="it cancel" data-more="allGames">Show all ${done.length}</button></li>` : ''}</ul>`;
+  }
+  el.innerHTML = h;
+}
+$('#games').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const d = b.dataset;
+  if (d.g != null) { openForm(games.find(g => g.id === d.g)); return; }
+  if (d.year != null) F.year = d.year;
+  if (d.group != null) F.group = d.group;
+  if (d.cmds) F.cmds = d.cmds;
+  if (d.more) F[d.more] = true;
+  renderGames();
+});
+function showTab(t) {
+  if (S.spinning) return;
+  $('#vWheel').hidden = t !== 'wheel';
+  $('#vGames').hidden = t !== 'games';
+  document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tab === t)));
+  scrollTo(0, 0);
+  if (t === 'games') renderGames();
+}
+document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
+$('#logBtn').addEventListener('click', () => openForm());
+
+/* ---------- games: form ---------- */
+const form = $('#form');
+let D = null, dirty = false, fTimer = 0, fCtl = null, fHits = [];
+const pad = n => String(n).padStart(2, '0');
+const dayStr = t => { const d = new Date(t); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+const seat = o => ({k: uid(), me: false, name: '', cmd: [], q: '', ...o});
+function openForm(g, cmd) {
+  if (g) {
+    const ps = g.players.map(p => seat({me: p.me, name: p.name, cmd: p.cmd.map(c => ({...c})), first: p.first, won: p.won}));
+    D = {id: g.id, t: g.t, day: dayStr(g.t), group: g.group, ps, first: ps.find(p => p.first)?.k || '', end: ps.find(p => p.won)?.k || g.result};
+  } else {
+    D = {id: '', t: Date.now(), day: dayStr(Date.now()), group: byNew()[0]?.group || '', ps: [seat({me: true, name: YOU, cmd: (cmd || []).map(cleanCmd)})], first: '', end: 'open'};
+  }
+  dirty = !!cmd;
+  form.hidden = false;
+  document.body.style.overflow = 'hidden';
+  renderForm();
+  form.scrollTop = 0;
+}
+function closeForm() { clearTimeout(fTimer); fCtl?.abort(); D = null; form.hidden = true; form.innerHTML = ''; document.body.style.overflow = ''; }
+// Commanders this player has used before, most recent first. For you, the wheel's decks come first.
+function usedBy(p) {
+  const out = p.me ? S.decks.map(d => d.cards.map(cleanCmd)) : [];
+  if (p.name.trim()) byNew().forEach(g => g.players.forEach(x => { if (low(x.name) === low(p.name) && x.cmd.length) out.push(x.cmd); }));
+  const seen = new Set();
+  return out.filter(c => { const k = low(cmdName({cmd: c})); return !seen.has(k) && seen.add(k); }).slice(0, 8);
+}
+function renderForm() {
+  const here = new Set(D.ps.map(p => low(p.name)));
+  const count = new Map();
+  games.forEach(g => g.players.forEach(p => { if (!p.me) count.set(p.name, (count.get(p.name) || 0) + 1); }));
+  const known = uniq([...count].sort((a, b) => b[1] - a[1]).map(x => x[0])).filter(n => !here.has(low(n))).slice(0, 12);
+  const groups = uniq(byNew().map(g => g.group)).slice(0, 8);
+  const top = form.scrollTop;
+  form.innerHTML = `<div class="fin">
+    <div class="fhd"><button data-f="cancel">Cancel</button><h2>${D.id ? 'Edit game' : 'Log game'}</h2><button class="save" data-f="save">Save</button></div>
+    <p class="lab">Date</p><input class="inp" type="date" id="fDay" value="${esc(D.day)}" aria-label="Date">
+    <p class="lab">Play group (optional)</p><input class="inp" id="fGroup" value="${esc(D.group)}" placeholder="Friday night" maxlength="40" autocomplete="off" aria-label="Play group">
+    ${groups.length ? `<div class="chips" style="margin-top:8px">${groups.map(x => `<button class="ch" data-f="group" data-v="${esc(x)}" aria-pressed="${low(x) === low(D.group)}">${esc(x)}</button>`).join('')}</div>` : ''}
+    <p class="lab">Players</p>
+    ${D.ps.map(p => { const used = p.cmd.length ? [] : usedBy(p); return `<div class="pl" data-k="${p.k}">
+      <div class="top">${p.me ? '<span class="you">You</span>' : `<input class="inp" data-i="name" value="${esc(p.name)}" placeholder="Name" maxlength="40" autocomplete="off" autocorrect="off" aria-label="Player name">`}<button class="rm" data-f="rm" aria-label="Remove ${esc(p.name || 'player')}">×</button></div>
+      ${p.cmd.map((c, j) => `<div class="cm">${thumbs([c])}<span>${esc(c.name)}</span><button data-f="uncmd" data-j="${j}" aria-label="Remove ${esc(c.name)}">×</button></div>`).join('')}
+      ${p.cmd.length < 2 ? (p.cmd.length && !p.pair ? '<div><button class="ch" data-f="pair">Add partner</button></div>' : `<input class="inp" data-i="q" value="${esc(p.q)}" placeholder="${p.cmd.length ? 'Partner or background' : 'Commander'}" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Commander"><ul class="fres" hidden></ul>`) : ''}
+      ${used.length ? `<div class="chips">${used.map((c, j) => `<button class="ch" data-f="used" data-j="${j}">${esc(c.map(x => x.name).join(' + '))}</button>`).join('')}</div>` : ''}
+      <div class="chips"><button class="ch" data-f="first" aria-pressed="${D.first === p.k}">Went first</button><button class="ch" data-f="won" aria-pressed="${D.end === p.k}">Won</button></div>
+    </div>`; }).join('')}
+    <div class="chips"><button class="ch" data-f="add">+ New player</button>${D.ps.some(p => p.me) ? '' : '<button class="ch" data-f="you">+ You</button>'}${known.map(n => `<button class="ch" data-f="known" data-v="${esc(n)}">+ ${esc(n)}</button>`).join('')}</div>
+    <p class="lab">Result</p>
+    <div class="chips"><button class="ch" data-f="open" aria-pressed="${D.end === 'open'}">Still playing</button><button class="ch" data-f="draw" aria-pressed="${D.end === 'draw'}">Draw</button></div>
+    <p class="hint">Tap Won on the winner's card, or save now and finish it later from the Games tab.</p>
+    ${D.id ? '<button class="del" data-f="del">Delete game</button>' : ''}
+  </div>`;
+  form.scrollTop = top;
+}
+const seatOf = el => { const c = el.closest('[data-k]'); return c && D.ps.find(p => p.k === c.dataset.k); };
+// A destructive tap has to be repeated within three seconds.
+function twice(b, msg) {
+  if (b.dataset.armed) return true;
+  const was = b.textContent;
+  b.dataset.armed = '1'; b.textContent = msg;
+  setTimeout(() => { if (b.isConnected) { delete b.dataset.armed; b.textContent = was; } }, 3000);
+  return false;
+}
+form.addEventListener('click', e => {
+  const hit = e.target.closest('[data-h]');
+  if (hit) { const p = seatOf(hit), c = fHits[+hit.dataset.h]; if (p && c) { addCmd(p, c); renderForm(); } return; }
+  const b = e.target.closest('[data-f]'); if (!b) return;
+  const f = b.dataset.f, p = seatOf(b);
+  if (f === 'cancel') { if (!dirty || twice(b, 'Discard?')) closeForm(); return; }
+  if (f === 'save') { saveForm(); return; }
+  if (f === 'del') { if (twice(b, 'Tap again to delete') && storeGames(games.filter(g => g.id !== D.id))) { closeForm(); renderGames(); toast('Game deleted'); } return; }
+  dirty = true;
+  if (f === 'group') D.group = low(D.group) === low(b.dataset.v) ? '' : b.dataset.v;
+  if (f === 'rm') { D.ps = D.ps.filter(x => x !== p); if (D.first === p.k) D.first = ''; if (D.end === p.k) D.end = 'open'; }
+  if (f === 'uncmd') { p.cmd.splice(+b.dataset.j, 1); p.pair = false; }
+  if (f === 'pair') p.pair = true;
+  if (f === 'used') { p.cmd = usedBy(p)[+b.dataset.j].map(c => ({...c})); p.q = ''; }
+  if (f === 'first') D.first = D.first === p.k ? '' : p.k;
+  if (f === 'won') D.end = D.end === p.k ? 'open' : p.k;
+  if (f === 'open' || f === 'draw') D.end = f;
+  if (['add', 'known', 'you'].includes(f)) {
+    if (D.ps.length >= 12) { toast('12 players is the most a game can have'); return; }
+    if (f === 'you') D.ps.unshift(seat({me: true, name: YOU})); else D.ps.push(seat({name: b.dataset.v || ''}));
+  }
+  renderForm();
+  if (f === 'add') [...form.querySelectorAll('[data-i=name]')].pop()?.focus();
+  if (f === 'pair') form.querySelector(`[data-k="${p.k}"] [data-i=q]`)?.focus();
+});
+function addCmd(p, c) { if (p.cmd.length < 2 && !p.cmd.some(x => low(x.name) === low(c.name))) p.cmd.push(cleanCmd(c)); p.q = ''; p.pair = false; dirty = true; }
+form.addEventListener('input', e => {
+  const t = e.target; dirty = true;
+  if (t.id === 'fDay') { D.day = t.value; return; }
+  if (t.id === 'fGroup') { D.group = t.value; return; }
+  const p = seatOf(t); if (!p) return;
+  if (t.dataset.i === 'name') p.name = t.value;
+  if (t.dataset.i === 'q') {
+    p.q = t.value;
+    clearTimeout(fTimer); fCtl?.abort();
+    form.querySelectorAll('.fres').forEach(u => { u.hidden = true; });
+    if (p.q.trim().length >= 2) fTimer = setTimeout(() => findCmd(t), 260);
+  }
+});
+// Picking an existing player's name by typing it should also bring up their decks.
+form.addEventListener('change', e => {
+  if (e.target.dataset.i !== 'name') return;
+  const p = seatOf(e.target), next = e.relatedTarget;
+  if (p && !p.cmd.length && !p.q && usedBy(p).length && !next) setTimeout(() => { if (D && !form.contains(document.activeElement)) renderForm(); }, 150);
+});
+async function findCmd(input) {
+  const ul = input.nextElementSibling, v = input.value.trim();
+  const ctl = fCtl = new AbortController();
+  const say = h => { if (ul.isConnected && input.value.trim() === v) { ul.innerHTML = h; ul.hidden = false; } };
+  say('<li class="msg">Searching…</li>');
+  try {
+    const hits = await fetchCards(v, ctl.signal);
+    if (ctl.signal.aborted) return;
+    fHits = hits;
+    say(hits.length ? hits.map((c, i) => `<li><button class="res" data-h="${i}">${cardLine(c)}</button></li>`).join('') : '<li class="msg">No match. It will be saved as typed.</li>');
+  } catch (err) { if (err.name !== 'AbortError') say(`<li class="msg">Couldn't reach Scryfall. It will be saved as typed.</li>`); }
+}
+function saveForm() {
+  // Reuse the spelling already on record so "sam" and "Sam" count as one player.
+  const same = (v, list) => list.find(x => low(x) === low(v)) || v.trim();
+  const names = uniq(games.flatMap(g => g.players.filter(p => !p.me).map(p => p.name)));
+  const cards = new Map(games.flatMap(g => g.players.flatMap(p => p.cmd)).concat(S.decks.flatMap(d => d.cards)).map(c => [low(c.name), c]));
+  D.ps.forEach(p => { if (p.q.trim()) addCmd(p, cards.get(low(p.q)) || {name: p.q}); });
+  const ps = D.ps.filter(p => p.me || p.name.trim() || p.cmd.length || D.first === p.k || D.end === p.k);
+  const no = m => { renderForm(); toast(m); };
+  if (!ps.length) return no('Add at least one player');
+  if (ps.some(p => !p.me && !p.name.trim())) return no('Give every player a name');
+  if (ps.some(p => !p.me && low(p.name) === low(YOU))) return no('"You" is reserved for you');
+  if (new Set(ps.map(p => low(p.name))).size < ps.length) return no('Two players have the same name');
+  if (D.end !== 'open' && ps.length < 2) return no('Add the other players first');
+  // Keep the time of day unless the date itself was changed.
+  const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(D.day);
+  if (!m) return no('Pick a date');
+  const t = D.day === dayStr(D.t) ? D.t : new Date(+m[1], m[2] - 1, +m[3], 12).getTime();
+  const g = cleanGame({id: D.id || uid(), t, group: same(D.group, uniq(games.map(x => x.group))),
+    result: D.end === 'open' || D.end === 'draw' ? D.end : 'win',
+    players: ps.map(p => ({me: p.me, name: p.me ? YOU : same(p.name, names), cmd: p.cmd, first: p.k === D.first, won: p.k === D.end}))});
+  if (!g || !storeGames(D.id ? games.map(x => x.id === D.id ? g : x) : [...games, g])) return;
+  closeForm();
+  showTab('games');
+  toast(g.result === 'open' ? 'Saved. Add the winner when you finish.' : 'Game saved');
+}
+
+/* ---------- backup ---------- */
+const mark = () => { LS.set(GK.backup, Date.now()); renderGames(); };
+$('#bkSave').addEventListener('click', async () => {
+  const data = JSON.stringify({app: 'commander-wheel', v: 1, saved: new Date().toISOString(), decks: S.decks, hist: S.hist, games}, null, 1);
+  const file = new File([data], `commander-wheel-${dayStr(Date.now())}.json`, {type: 'application/json'});
+  // iPhone home screen apps save files through the share sheet.
+  if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({files: [file]})) {
+    try { await navigator.share({files: [file]}); mark(); return; }
+    catch (err) { if (err.name === 'AbortError') return; }
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(file); a.download = file.name;
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  mark();
+});
+$('#bkLoad').addEventListener('click', () => $('#bkFile').click());
+$('#bkFile').addEventListener('change', async e => {
+  const file = e.target.files[0]; e.target.value = '';
+  if (!file) return;
+  let d;
+  try { d = JSON.parse(await file.text()); } catch {}
+  if (!d || d.app !== 'commander-wheel' || !Array.isArray(d.games)) { toast("That isn't a Commander Wheel backup"); return; }
+  // Restoring only adds what's missing. Nothing already on this device is changed.
+  const have = new Set(games.map(g => g.id));
+  const add = d.games.map(cleanGame).filter(g => g && !have.has(g.id) && have.add(g.id));
+  if (add.length && !storeGames([...games, ...add])) return;
+  let decks = 0;
+  const str = v => String(v ?? '');
+  (Array.isArray(d.decks) ? d.decks : []).forEach(x => {
+    const cards = (Array.isArray(x?.cards) ? x.cards : []).slice(0, 2).filter(c => c && c.name).map(c => ({
+      ...cleanCmd(c), id: str(c.id), oid: str(c.oid), type: str(c.type), full: /^https:\/\//.test(c.full || '') ? c.full : '', artist: str(c.artist), set: str(c.set), year: str(c.year)}));
+    if (!cards.length || cards.some(onWheel)) return;
+    S.decks.push({id: uid(), cards}); decks++;
+  });
+  if (decks) saveDecks();
+  if (!S.hist.length && Array.isArray(d.hist)) {
+    S.hist = d.hist.filter(h => h && Number.isFinite(h.t) && Array.isArray(h.cards)).slice(0, 30).map(h => ({t: h.t, cards: h.cards.slice(0, 2).map(cleanCmd).filter(c => c.name)}));
+    saveHist();
+  }
+  renderAll(); renderGames();
+  toast(add.length || decks ? `Restored ${plural(add.length, 'game')}, ${plural(decks, 'deck')}` : 'Nothing new in that backup');
+});
+
 function renderAll() {
   drawWheel();
   renderDecks();
@@ -586,6 +992,7 @@ function renderAll() {
 setSound();
 setRot();
 renderAll();
+renderGames();
 }
 </script>
 </body>
